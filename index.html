@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>YearlyPred - Vedic Numerology Yearly Prediction</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+:root {
+  --bg-dark: #0f172a;
+  --bg-light: #f0f0f3;
+  --card-dark: rgba(255,255,255,.05);
+  --card-light: #f0f0f3;
+  --txt-dark: #e5e7eb;
+  --txt-light: #111;
+  --shadow-light: rgba(255,255,255,0.6);
+  --shadow-dark: rgba(0,0,0,0.4);
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg-dark);
+  color: var(--txt-dark);
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+  transition: all 0.3s ease;
+}
+
+.app-container {
+  width: 100%;
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.card {
+  background: var(--card-dark);
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 20px;
+  width: 100%;
+  box-shadow: 10px 10px 20px var(--shadow-dark), -10px -10px 20px var(--shadow-light);
+  transition: all 0.3s ease;
+}
+
+label {
+  display: block;
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+input, select, button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 6px;
+  border-radius: 12px;
+  border: none;
+  font-size: 16px;
+  outline: none;
+  background: var(--bg-light);
+  box-shadow: inset 5px 5px 10px var(--shadow-dark), inset -5px -5px 10px var(--shadow-light);
+  transition: all 0.3s ease;
+}
+
+input:focus, select:focus {
+  box-shadow: inset 3px 3px 6px var(--shadow-dark), inset -3px -3px 6px var(--shadow-light);
+}
+
+button {
+  background: #2563eb;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 5px 5px 10px var(--shadow-dark), -5px -5px 10px var(--shadow-light);
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+footer {
+  text-align: center;
+  opacity: .8;
+  margin-top: 20px;
+}
+
+/* Dark Mode Toggle INSIDE App */
+.dark-toggle {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 2px solid #2563eb;
+  background: var(--bg-dark);
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  font-size: 22px;
+  box-shadow: 5px 5px 15px var(--shadow-dark), -5px -5px 15px var(--shadow-light);
+  transition: all 0.3s ease;
+  z-index: 10;
+}
+
+.dark-toggle:hover {
+  transform: scale(1.1);
+}
+
+/* Mobile-first adjustments */
+@media (max-width: 600px) {
+  .card {
+    padding: 15px;
+  }
+  input, select, button {
+    font-size: 14px;
+    padding: 10px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <!-- Dark mode toggle INSIDE the app frame -->
+  <div class="dark-toggle" onclick="toggleMode()">🌙</div>
+
+  <h1>YearlyPred</h1>
+
+  <div class="card">
+    <label>Full Name</label>
+    <input id="nameInput" placeholder="Enter full name">
+
+    <label>Date of Birth</label>
+    <input type="date" id="dob">
+
+    <label>Partner Date of Birth (Optional)</label>
+    <input type="date" id="partnerDob">
+
+    <label>Zodiac Sign</label>
+    <select id="zodiac">
+      <option>Aries</option><option>Taurus</option><option>Gemini</option><option>Cancer</option><option>Leo</option>
+      <option>Virgo</option><option>Libra</option><option>Scorpio</option><option>Sagittarius</option><option>Capricorn</option><option>Aquarius</option><option>Pisces</option>
+    </select>
+
+    <label>Business / Brand Name (Optional)</label>
+    <input id="businessName" placeholder="Business name">
+
+    <label>Child Date of Birth (Optional)</label>
+    <input type="date" id="childDOB">
+
+    <button onclick="generateAll()">Get Full Prediction</button>
+  </div>
+
+  <div id="result" class="card"></div>
+
+  <footer>© Manik Roy 2025. All Rights Reserved.</footer>
+</div>
+
+<script>
+// Utilities
+function reduceNumber(n){while(n>9)n=[...n.toString()].reduce((a,b)=>a+ +b,0);return n}
+function getLifePath(d){return reduceNumber(d.getDate() + d.getMonth() + 1 + d.getFullYear())}
+
+// Core numerology traits
+const lifePathTraits = {
+  1:"Leadership and independence",
+  2:"Harmony and sensitivity",
+  3:"Creativity and expression",
+  4:"Discipline and stability",
+  5:"Freedom and adaptability",
+  6:"Responsibility and care",
+  7:"Analysis and spirituality",
+  8:"Authority and ambition",
+  9:"Service and compassion"
+};
+
+// Career, Chakra, Lucky Data, Chaldean & Vedic maps
+const careerMap = {
+  1:["Leadership","Entrepreneurship","Management"],
+  2:["Counseling","HR","Diplomacy"],
+  3:["Media","Writing","Design"],
+  4:["Engineering","Accounting","Operations"],
+  5:["Sales","Marketing","Travel"],
+  6:["Healthcare","Hospitality","Teaching"],
+  7:["Research","IT","Analytics"],
+  8:["Finance","Law","Administration"],
+  9:["Social work","Healing","Defense"]
+};
+
+const chakraMap = {
+  1:{chakra:"Root Chakra",area:"Bones, spine",care:"Grounding exercises"},
+  2:{chakra:"Sacral Chakra",area:"Kidneys, fluids",care:"Hydration & balance"},
+  3:{chakra:"Solar Plexus",area:"Digestive system",care:"Balanced diet"},
+  4:{chakra:"Heart Chakra",area:"Heart, lungs",care:"Breathing practices"},
+  5:{chakra:"Throat Chakra",area:"Throat, thyroid",care:"Voice care"},
+  6:{chakra:"Third Eye",area:"Eyes, brain",care:"Meditation"},
+  7:{chakra:"Crown Chakra",area:"Nervous system",care:"Silence & rest"},
+  8:{chakra:"Aura Balance",area:"Stress & pressure",care:"Routine discipline"},
+  9:{chakra:"Universal Energy",area:"Immunity",care:"Service & compassion"}
+};
+
+const luckyData = {
+  1:{numbers:[1,10,19,28],color:"Red",gem:"Ruby",day:"Sunday",mantra:"Om Suryaya Namah",metal:"Gold",food:"Satvik",direction:"East",time:"Morning",activity:"Planning"},
+  2:{numbers:[2,11,20,29],color:"White",gem:"Pearl",day:"Monday",mantra:"Om Chandraya Namah",metal:"Silver",food:"Fruits",direction:"North",time:"Noon",activity:"Execution"},
+  3:{numbers:[3,12,21,30],color:"Yellow",gem:"Yellow Sapphire",day:"Thursday",mantra:"Om Gurave Namah",metal:"Copper",food:"Light meals",direction:"South",time:"Evening",activity:"Learning"},
+  4:{numbers:[4,13,22,31],color:"Blue",gem:"Blue Sapphire",day:"Saturday",mantra:"Om Shanaye Namah",metal:"Iron",food:"Protein-rich",direction:"West",time:"Morning",activity:"Helping others"},
+  5:{numbers:[5,14,23],color:"Green",gem:"Emerald",day:"Wednesday",mantra:"Om Budhaya Namah",metal:"Gold",food:"Satvik",direction:"North-East",time:"Noon",activity:"Planning"},
+  6:{numbers:[6,15,24],color:"Pink",gem:"Diamond",day:"Friday",mantra:"Om Shukraya Namah",metal:"Silver",food:"Fruits",direction:"South-East",time:"Evening",activity:"Execution"},
+  7:{numbers:[7,16,25],color:"Grey",gem:"Cat's Eye",day:"Monday",mantra:"Om Ketave Namah",metal:"Copper",food:"Light meals",direction:"North",time:"Night",activity:"Learning"},
+  8:{numbers:[8,17,26],color:"Dark Blue",gem:"Amethyst",day:"Saturday",mantra:"Om Shanaye Namah",metal:"Iron",food:"Protein-rich",direction:"East",time:"Morning",activity:"Helping others"},
+  9:{numbers:[9,18,27],color:"Red",gem:"Red Coral",day:"Tuesday",mantra:"Om Mangalaya Namah",metal:"Gold",food:"Satvik",direction:"West",time:"Noon",activity:"Planning"}
+};
+
+const chaldeanMap = {A:1,B:2,C:3,D:4,E:5,F:8,G:3,H:5,I:1,J:1,K:2,L:3,M:4,N:5,O:7,P:8,Q:1,R:2,S:3,T:4,U:6,V:6,W:6,X:5,Y:1,Z:7};
+const vedicMap = {A:1,B:2,C:3,D:4,E:5,F:6,G:7,H:8,I:9,J:1,K:2,L:3,M:4,N:5,O:6,P:7,Q:8,R:9,S:1,T:2,U:3,V:4,W:5,X:6,Y:7,Z:8};
+
+// Name numerology
+function nameNumber(name,map){
+  let s=0;
+  for(let c of name.toUpperCase()) if(map[c]) s+=map[c];
+  return reduceNumber(s);
+}
+
+// Generate full prediction
+function generateAll(){
+  const dobVal = dobEl.value;
+  if(!dobVal){alert('Please select Date of Birth'); return;}
+  const dob = new Date(dobVal);
+  const lp = getLifePath(dob);
+  const currentYear = new Date().getFullYear();
+  const py = reduceNumber(lp + currentYear);
+  const zodiac = zodiacEl.value;
+  const name = nameInput.value.trim();
+  const nameNo = name ? nameNumber(name, vedicMap) : null;
+
+  let html = `<h2>Core Numerology Profile</h2>
+    <p><b>Life Path Number:</b> ${lp} – ${lifePathTraits[lp]}</p>
+    <p><b>Personal Year (${currentYear}):</b> ${py}</p>`;
+
+  html += `<h2>Expanded Yearly Prediction</h2>
+    <p><b>Career:</b> Actions aligned with Life Path ${lp}. Personal Year ${py} emphasizes discipline and responsibility.</p>
+    <p><b>Finance:</b> Focus on long-term stability, avoid impulsive investments.</p>
+    <p><b>Relationships:</b> Zodiac ${zodiac} enhances communication and understanding.</p>
+    <p><b>Health:</b> Maintain structured routines and proper rest.</p>
+    <p><b>Spiritual Growth:</b> Meditation, mantra chanting, and mindful silence strengthen clarity.</p>`;
+
+  const luck = luckyData[lp];
+  html += `<h2>Expanded Lucky Indicators</h2>
+    <ul>
+      <li><b>Lucky Numbers:</b> ${luck.numbers.join(', ')}</li>
+      <li><b>Lucky Color:</b> ${luck.color}</li>
+      <li><b>Lucky Gemstone:</b> ${luck.gem}</li>
+      <li><b>Lucky Weekday:</b> ${luck.day}</li>
+      <li><b>Lucky Mantra:</b> ${luck.mantra}</li>
+      <li><b>Lucky Metal:</b> ${luck.metal}</li>
+      <li><b>Lucky Food:</b> ${luck.food}</li>
+      <li><b>Lucky Direction:</b> ${luck.direction}</li>
+      <li><b>Lucky Time of Day:</b> ${luck.time}</li>
+      <li><b>Lucky Activity:</b> ${luck.activity}</li>
+    </ul>`;
+
+  if(nameNo){
+    html += `<h2>Name Numerology</h2>
+      <p>Vedic Name Number: <b>${nameNo}</b></p>
+      <p><b>Harmony Status:</b> ${nameNo===lp ? 'Highly Harmonious' : 'Needs Alignment'}</p>`;
+  }
+
+  html += `<h2>Career Path Analysis</h2>
+    <ul>${(careerMap[lp]||[]).map(c=>`<li>${c}</li>`).join('')}</ul>`;
+
+  html += `<h2>Health & Chakra Analysis</h2>
+    <p><b>Primary Chakra:</b> ${chakraMap[lp].chakra}</p>
+    <p><b>Body Focus:</b> ${chakraMap[lp].area}</p>
+    <p><b>Care Guidance:</b> ${chakraMap[lp].care}</p>`;
+
+  result.innerHTML = html;
+}
+
+// DOM elements
+const dobEl = document.getElementById('dob');
+const zodiacEl = document.getElementById('zodiac');
+const nameInput = document.getElementById('nameInput');
+const partnerDob = document.getElementById('partnerDob');
+const businessName = document.getElementById('businessName');
+const childDOB = document.getElementById('childDOB');
+const result = document.getElementById('result');
+
+// Dark mode toggle
+let darkMode = true;
+function toggleMode(){
+  darkMode = !darkMode;
+  if(darkMode){
+    document.body.style.background = 'var(--bg-dark)';
+    document.body.style.color = 'var(--txt-dark)';
+    document.querySelectorAll('.card').forEach(c=>c.style.background='var(--card-dark)');
+  } else {
+    document.body.style.background = 'var(--bg-light)';
+    document.body.style.color = 'var(--txt-light)';
+    document.querySelectorAll('.card').forEach(c=>c.style.background='var(--card-light)');
+  }
+}
+</script>
+</body>
+</html>
